@@ -448,8 +448,10 @@ class CCBurnApp:
                 since=self._get_since_datetime(),
             )
 
-        # Check if requested limit type is available
-        if not self._check_limit_available():
+        # Check if requested limit type is available. The live TUI keeps polling instead:
+        # a session limit has no data between windows, and comes back when a new one opens.
+        one_shot = self.json_output or self.compact or self.once
+        if not self._check_limit_available() and one_shot:
             self._show_unavailable_error()
             return 1
 
