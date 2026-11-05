@@ -132,7 +132,8 @@ def create_header(
 
     title = Text()
     title.append(f"{pace_emoji} ", style="")
-    title.append("ccburn", style="bold magenta")
+    # CCBURN_LABEL names the account when several panes chart the same limit.
+    title.append(os.environ.get("CCBURN_LABEL") or "ccburn", style="bold magenta")
     title.append(" - ", style="dim")
     title.append(limit_type.display_name, style="bold cyan")
 
