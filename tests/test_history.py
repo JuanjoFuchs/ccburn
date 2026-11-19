@@ -64,6 +64,32 @@ class TestHistoryDB:
             snapshots = db.get_snapshots_for_limit(LimitType.SESSION)
             assert len(snapshots) == 1
 
+    def test_get_snapshots_for_limit_defaults_to_current_window(self):
+        """Without `since`, only the latest window's snapshots load, not the whole history.
+
+        A live TUI reloads on every poll, so loading every past week grew without bound.
+        """
+        now = datetime.now(timezone.utc)
+
+        def weekly(at: datetime, resets_at: datetime) -> UsageSnapshot:
+            return UsageSnapshot(
+                timestamp=at,
+                session=None,
+                weekly=LimitData(utilization=0.5, resets_at=resets_at, limit_type=LimitType.WEEKLY),
+                weekly_sonnet=None,
+                weekly_opus=None,
+            )
+
+        with HistoryDB(in_memory=True) as db:
+            db.save_snapshot(weekly(now - timedelta(days=8), now - timedelta(days=1)))  # last week
+            db.save_snapshot(weekly(now - timedelta(hours=1), now + timedelta(days=5)))  # this week
+
+            snapshots = db.get_snapshots_for_limit(LimitType.WEEKLY)
+            assert [s.timestamp for s in snapshots] == [now - timedelta(hours=1)]
+
+            # An explicit `since` still wins
+            assert len(db.get_snapshots_for_limit(LimitType.WEEKLY, since=now - timedelta(days=9))) == 2
+
     def test_clear_history(self, sample_snapshot):
         """Should clear all snapshots."""
         with HistoryDB(in_memory=True) as db:

@@ -293,11 +293,19 @@ class HistoryDB:
 
         Args:
             limit_type: Which limit to filter by
-            since: Only return snapshots after this time
+            since: Only return snapshots after this time. Defaults to the start of
+                the latest snapshot's window for this limit.
 
         Returns:
             List of snapshots with non-null data for the limit type
         """
+        if since is None:
+            # Without a bound this loaded every snapshot ever saved, on every poll: months of
+            # history at a few seconds apart grew a live `ccburn weekly` past 2 GB.
+            latest = self.get_latest_snapshot()
+            limit = latest.get_limit(limit_type) if latest else None
+            if limit is not None:
+                since = limit.window_start
         snapshots = self.get_snapshots(since=since)
 
         # Filter to only snapshots with data for this limit
