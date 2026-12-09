@@ -138,6 +138,12 @@ RecentWindowOption = typer.Option(
     help="Limit burn rate calculation to recent data (e.g. '30m', '1h'). Useful after idle periods.",
 )
 
+NoLegendOption = typer.Option(
+    False,
+    "--no-legend",
+    help="Hide the chart's legend (Budget Pace, Usage, Projection, Now, Depleted).",
+)
+
 
 def run_app(
     limit_type: LimitType | None,
@@ -150,6 +156,7 @@ def run_app(
     poll_interval: int = 60,
     debug: bool = False,
     recent_window: str | None = None,
+    no_legend: bool = False,
 ) -> None:
     """Run the ccburn application with the specified options."""
     try:
@@ -199,6 +206,7 @@ def run_app(
         compact=compact,
         debug=debug,
         recent_window_minutes=recent_window_minutes,
+        show_legend=not no_legend,
     )
 
     exit_code = app.run()
@@ -219,6 +227,7 @@ def create_session_command(app: typer.Typer) -> None:
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
         recent_window: str | None = RecentWindowOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 5-hour rolling session limit.
 
@@ -235,6 +244,7 @@ def create_session_command(app: typer.Typer) -> None:
             poll_interval=poll_interval,
             debug=debug,
             recent_window=recent_window,
+            no_legend=no_legend,
         )
 
 
@@ -252,6 +262,7 @@ def create_weekly_command(app: typer.Typer) -> None:
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
         recent_window: str | None = RecentWindowOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 7-day weekly limit (all models).
 
@@ -268,6 +279,7 @@ def create_weekly_command(app: typer.Typer) -> None:
             poll_interval=poll_interval,
             debug=debug,
             recent_window=recent_window,
+            no_legend=no_legend,
         )
 
 
@@ -285,6 +297,7 @@ def create_weekly_sonnet_command(app: typer.Typer) -> None:
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
         recent_window: str | None = RecentWindowOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 7-day weekly limit (Sonnet only).
 
@@ -301,6 +314,7 @@ def create_weekly_sonnet_command(app: typer.Typer) -> None:
             poll_interval=poll_interval,
             debug=debug,
             recent_window=recent_window,
+            no_legend=no_legend,
         )
 
 
@@ -318,6 +332,7 @@ def create_monthly_command(app: typer.Typer) -> None:
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
         recent_window: str | None = RecentWindowOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display monthly credit usage (enterprise accounts).
 
@@ -335,6 +350,7 @@ def create_monthly_command(app: typer.Typer) -> None:
             poll_interval=poll_interval,
             debug=debug,
             recent_window=recent_window,
+            no_legend=no_legend,
         )
 
 
@@ -399,6 +415,32 @@ def create_collect_command(app: typer.Typer) -> None:
 
         collect_main()
         raise typer.Exit(0)
+
+
+def create_history_command(app: typer.Typer) -> None:
+    """Create the history subcommand."""
+
+    @app.command()
+    def history(
+        json_output: bool = typer.Option(True, "--json", help="Print JSON (the only format)."),
+        since_hours: float = typer.Option(168, "--since-hours", help="Only snapshots this recent."),
+        changes_only: bool = typer.Option(
+            False, "--changes-only", help="Drop snapshots equal to the previous one (keeps the newest)."
+        ),
+    ) -> None:
+        """Print the usage history as JSON, for tools that share ccburn's data.
+
+        Read-only. Each snapshot carries its limits in the status line's units
+        (used_percentage 0-100, resets_at). Normally served by a fast path
+        that skips this CLI layer.
+        """
+        try:
+            from .history_export import main as history_main
+        except ImportError:
+            from ccburn.history_export import main as history_main
+
+        args = ["--since-hours", str(since_hours)] + (["--changes-only"] if changes_only else [])
+        raise typer.Exit(history_main(args))
 
 
 def create_describe_command(app: typer.Typer) -> None:
@@ -518,6 +560,13 @@ def create_describe_command(app: typer.Typer) -> None:
                 "ccburn weekly": "Display 7-day weekly limit",
                 "ccburn monthly": "Display monthly credit usage (enterprise)",
                 "ccburn collect": "Pipe: read statusline JSON from stdin, save to DB, pass through",
+                "ccburn history --json": (
+                    "Print the history as JSON for other tools: "
+                    '{"version": 1, "data_dir", "snapshots": [{"timestamp", "limits": '
+                    '{"five_hour": {"used_percentage", "resets_at"}, ...}}]}, oldest first. '
+                    "--since-hours N (default 168); --changes-only drops snapshots equal to "
+                    "the previous one. Timestamps are UTC. Read-only."
+                ),
                 "ccburn describe": "Output this description (for AI agents)",
                 "ccburn clear-history": "Clear all stored usage history",
             },
@@ -530,6 +579,7 @@ def create_describe_command(app: typer.Typer) -> None:
                 "--until": "Display end: 'now', 'end', or 'depleted'",
                 "--interval": "Render interval in seconds (timers, chart refresh)",
                 "--poll-interval": "API poll interval in seconds (default 60, display stays live between polls)",
+                "--no-legend": "Hide the chart's legend box",
             },
             "paths": {
                 "claude_config_dir": claude_config,
@@ -555,5 +605,6 @@ def register_commands(app: typer.Typer) -> None:
     create_weekly_sonnet_command(app)
     create_monthly_command(app)
     create_collect_command(app)
+    create_history_command(app)
     create_describe_command(app)
     create_clear_history_command(app)

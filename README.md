@@ -34,6 +34,7 @@ TUI and CLI for Claude Code usage limits — burn-up charts, compact mode for st
 - **Statusline integration** — `ccburn collect` pipes into your Claude Code statusline for zero-API-call data
 - **Multi-profile support** — Isolated data per Claude Code profile via `CLAUDE_CONFIG_DIR`
 - **Automatic data persistence** — SQLite-backed history for trend analysis
+- **Shareable history** — `ccburn history --json` prints that history for other tools, such as the [ccburn-mod](https://github.com/JuanjoFuchs/ccburn-mod) chart inside Claude Code
 - **Agent-friendly** — `ccburn describe` outputs structured JSON for AI agents to auto-configure
 - **Zoom views** — Focus on recent activity with `--since` / `--until`
 
@@ -151,6 +152,18 @@ ccburn --interval 10
 ccburn describe        # Structured JSON with setup instructions
 ```
 
+## The Weekly Limit
+
+`ccburn weekly` charts the 7-day limit, which counts every model.
+
+- **Budget pace** spreads 100% evenly over the 7 days, so one day in you are on pace at about 14%.
+- **Projection and Depleted** appear once the window has at least 3 readings spanning 6 hours, so early in a new week the chart shows only pace and usage.
+- **Refresh** defaults to every 30 seconds, against 5 for the session view.
+
+```bash
+ccburn weekly --since start --until end   # The whole week, start to reset
+```
+
 ## Multiple Profiles
 
 If you run multiple Claude Code profiles with `CLAUDE_CONFIG_DIR`, each profile gets isolated data:
@@ -172,7 +185,7 @@ Commands:
   ccburn                Auto-detect and display best available limit
   ccburn session        5-hour rolling session limit
   ccburn weekly         7-day weekly limit (all models)
-  ccburn weekly-sonnet  7-day weekly limit (Sonnet only)
+  ccburn weekly-sonnet  7-day Sonnet-only limit (no longer reported by Anthropic)
   ccburn monthly        Monthly credit usage (enterprise)
   ccburn collect        Statusline pipe: save usage data to DB, pass through
   ccburn describe       Output structured JSON for AI agents
@@ -187,6 +200,7 @@ Options:
   -1, --once            Print once and exit (no live updates)
   -c, --compact         Single-line output for status bars
   -d, --debug           Show debug information and strategy used
+  --no-legend           Hide the chart's legend box
   -v, --version         Show version and exit
   --help                Show this message and exit
 ```
@@ -198,6 +212,8 @@ Options:
 | 🧊 | Behind pace | Usage below expected budget — you have headroom |
 | 🔥 | On pace | Usage tracking with expected budget |
 | 🚨 | Ahead of pace | Usage above expected budget — slow down! |
+
+`--json` gives each limit's icon in an `icon` field, so a status-bar script needn't map statuses to emoji itself.
 
 ## Chart Elements
 

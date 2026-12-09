@@ -33,13 +33,15 @@ class BurnupLayout:
     COMPACT_WIDTH = 40
     COMPACT_HEIGHT = 15
 
-    def __init__(self, console: Console | None = None):
+    def __init__(self, console: Console | None = None, show_legend: bool = True):
         """Initialize the layout manager.
 
         Args:
             console: Rich Console instance (creates one if not provided)
+            show_legend: Draw the chart's series legend
         """
         self.console = console or Console()
+        self.show_legend = show_legend
         self._last_limit_data: LimitData | MonthlyLimitData | None = None
         self._last_snapshots: list[UsageSnapshot] = []
         self._last_metrics: BurnMetrics | None = None
@@ -170,6 +172,7 @@ class BurnupLayout:
             until=until,
             explicit_height=chart_height,
             burn_metrics=self._last_metrics,
+            show_legend=self.show_legend,
         )
         chart_layout.update(chart)
 

@@ -12,6 +12,7 @@ def _make_chart(
     percent_per_hour=20.0,
     since_duration=None,
     until="now",
+    show_legend=True,
 ):
     """Create a BurnupChart with controllable parameters."""
     now = datetime.now(timezone.utc)
@@ -36,7 +37,23 @@ def _make_chart(
         since_duration=since_duration,
         until=until,
         burn_metrics=metrics,
+        show_legend=show_legend,
     )
+
+
+LEGEND_LABELS = ("Budget Pace", "Projection", "Now", "Depleted")
+
+
+class TestLegend:
+    """--no-legend drops the series legend from the chart."""
+
+    def test_legend_shown_by_default(self):
+        text = _make_chart()._create_chart(100, 25)
+        assert all(label in text for label in LEGEND_LABELS)
+
+    def test_no_legend_hides_every_label(self):
+        text = _make_chart(show_legend=False)._create_chart(100, 25)
+        assert not any(label in text for label in LEGEND_LABELS)
 
 
 class TestComputeDisplayWindow:
@@ -140,3 +157,23 @@ class TestComputeDisplayWindow:
         _start, display_end = chart._compute_display_window(window_start, window_end, now)
 
         assert display_end == window_end
+
+
+class TestCreateChart:
+    """Render through the installed plotext, so a breaking plotext release fails CI."""
+
+    def test_renders_chart_with_data(self):
+        chart = _make_chart()
+
+        output = chart._create_chart(80, 20)
+
+        assert isinstance(output, str)
+        assert output.strip()
+
+    def test_renders_empty_chart_without_data(self):
+        chart = _make_chart()
+        chart.limit_data = None
+
+        output = chart._create_chart(80, 20)
+
+        assert "No data available" in output

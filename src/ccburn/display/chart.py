@@ -27,6 +27,7 @@ class BurnupChart(JupyterMixin):
         until: str = "now",
         explicit_height: int | None = None,
         burn_metrics: BurnMetrics | None = None,
+        show_legend: bool = True,
     ):
         """Initialize the burnup chart.
 
@@ -37,7 +38,9 @@ class BurnupChart(JupyterMixin):
             until: Display end when using since: 'now' or 'end' (window end)
             explicit_height: Override chart height
             burn_metrics: Burn rate metrics for projection line
+            show_legend: Draw the series legend in the chart's corner
         """
+        self.show_legend = show_legend
         self.limit_data = limit_data
         self.snapshots = snapshots
         self.since_duration = since_duration
@@ -45,6 +48,10 @@ class BurnupChart(JupyterMixin):
         self.explicit_height = explicit_height
         self.burn_metrics = burn_metrics
         self.decoder = AnsiDecoder()
+
+    def _label(self, name: str) -> str | None:
+        """A series' legend label, or None when the legend is hidden."""
+        return name if self.show_legend else None
 
     def _compute_display_window(
         self,
@@ -163,7 +170,7 @@ class BurnupChart(JupyterMixin):
             pace_y,
             color=(100, 100, 100),  # Dim gray RGB
             marker="braille",
-            label="Budget Pace",
+            label=self._label("Budget Pace"),
         )
 
         # Plot actual usage if we have data
@@ -195,7 +202,7 @@ class BurnupChart(JupyterMixin):
                     color=color,
                     marker="braille",
                     fillx=True,
-                    label="Usage",
+                    label=self._label("Usage"),
                 )
 
         # Plot projection line if we have positive burn rate and display extends past now
@@ -231,7 +238,7 @@ class BurnupChart(JupyterMixin):
                     [current_pct, min(end_pct, 100.0)],
                     color=proj_color,
                     marker="braille",
-                    label="Projection",
+                    label=self._label("Projection"),
                 )
 
         # Configure axes
@@ -274,7 +281,7 @@ class BurnupChart(JupyterMixin):
                 num_dots = 20
                 dot_y = [y_min + i * (y_max - y_min) / (num_dots - 1) for i in range(num_dots)]
                 dot_x = [now_hours] * num_dots
-                plt.plot(dot_x, dot_y, color=(0, 120, 255), marker="braille", label="Now")
+                plt.plot(dot_x, dot_y, color=(0, 120, 255), marker="braille", label=self._label("Now"))
                 now_hours_for_tick = now_hours
 
         # Add "hits 100%" vertical line when projection exceeds budget
@@ -283,7 +290,7 @@ class BurnupChart(JupyterMixin):
             num_dots = 20
             dot_y = [y_min + i * (y_max - y_min) / (num_dots - 1) for i in range(num_dots)]
             dot_x = [hits_100_hours] * num_dots
-            plt.plot(dot_x, dot_y, color=(255, 100, 0), marker="braille", label="Depleted")
+            plt.plot(dot_x, dot_y, color=(255, 100, 0), marker="braille", label=self._label("Depleted"))
             hits_100_hours_for_tick = hits_100_hours
 
         # Enable right Y axis with same range

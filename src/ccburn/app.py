@@ -50,6 +50,7 @@ class CCBurnApp:
         compact: bool = False,
         debug: bool = False,
         recent_window_minutes: int | None = None,
+        show_legend: bool = True,
     ):
         """Initialize the application.
 
@@ -63,6 +64,7 @@ class CCBurnApp:
             once: Print once and exit
             compact: Single-line output for status bars
             debug: Show debug information
+            show_legend: Draw the chart's series legend
         """
         self.limit_type = limit_type
         self.interval = interval
@@ -84,7 +86,7 @@ class CCBurnApp:
         self._setup_logging()
         self.client = UsageClient()
         self.history: HistoryDB | None = None
-        self.layout = BurnupLayout(self.console)
+        self.layout = BurnupLayout(self.console, show_legend=show_legend)
 
         # State
         self.running = True
@@ -450,8 +452,10 @@ class CCBurnApp:
                 since=self._get_since_datetime(),
             )
 
-        # Check if requested limit type is available
-        if not self._check_limit_available():
+        # Check if requested limit type is available. The live TUI keeps polling instead:
+        # a session limit has no data between windows, and comes back when a new one opens.
+        one_shot = self.json_output or self.compact or self.once
+        if not self._check_limit_available() and one_shot:
             self._show_unavailable_error()
             return 1
 
@@ -680,6 +684,7 @@ class CCBurnApp:
                     "resets_in_hours": hours_left if lt != LimitType.SESSION else None,
                     "window_hours": limit_data.window_hours,
                     "status": "behind_pace" if limit_data.is_expired else metrics.status,
+                    "icon": get_pace_emoji(utilization, metrics.budget_pace),
                 }
 
         # Add monthly credits if available
@@ -696,6 +701,7 @@ class CCBurnApp:
                 "resets_in_days": days_left,
                 "window_hours": monthly_data.window_hours,
                 "status": "behind_pace" if monthly_data.is_expired else metrics.status,
+                "icon": get_pace_emoji(monthly_data.effective_utilization, metrics.budget_pace),
                 "used_credits_dollars": monthly_data.used_credits_dollars,
                 "monthly_limit_dollars": monthly_data.monthly_limit_dollars,
                 "remaining_dollars": monthly_data.remaining_dollars,
