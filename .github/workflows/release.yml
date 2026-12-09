@@ -38,6 +38,14 @@ jobs:
             exit 1
           fi
 
+      - name: Verify CHANGELOG.md has this version
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if ! grep -qF "## [$VERSION]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no '## [$VERSION]' heading; add the release notes before tagging."
+            exit 1
+          fi
+
       - name: Build package
         run: python -m build
 
