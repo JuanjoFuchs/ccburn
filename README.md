@@ -212,6 +212,8 @@ Options:
 | 🔥 | On pace | Usage tracking with expected budget |
 | 🚨 | Ahead of pace | Usage above expected budget — slow down! |
 
+`--json` gives each limit's icon in an `icon` field, so a status-bar script needn't map statuses to emoji itself.
+
 ## Chart Elements
 
 | Element | Description |

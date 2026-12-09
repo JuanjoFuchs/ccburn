@@ -679,6 +679,7 @@ class CCBurnApp:
                     "resets_in_hours": hours_left if lt != LimitType.SESSION else None,
                     "window_hours": limit_data.window_hours,
                     "status": "behind_pace" if limit_data.is_expired else metrics.status,
+                    "icon": get_pace_emoji(utilization, metrics.budget_pace),
                 }
 
         # Add monthly credits if available
@@ -695,6 +696,7 @@ class CCBurnApp:
                 "resets_in_days": days_left,
                 "window_hours": monthly_data.window_hours,
                 "status": "behind_pace" if monthly_data.is_expired else metrics.status,
+                "icon": get_pace_emoji(monthly_data.effective_utilization, metrics.budget_pace),
                 "used_credits_dollars": monthly_data.used_credits_dollars,
                 "monthly_limit_dollars": monthly_data.monthly_limit_dollars,
                 "remaining_dollars": monthly_data.remaining_dollars,
