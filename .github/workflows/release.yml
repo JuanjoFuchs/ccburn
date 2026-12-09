@@ -67,7 +67,7 @@ jobs:
             platform: linux
             arch: x64
             ext: ""
-          - os: macos-14
+          - os: macos-15-intel  # Intel runner; macos-14 was Apple Silicon and is retired
             platform: darwin
             arch: x64
             ext: ""
@@ -98,6 +98,16 @@ jobs:
       - name: Make executable (Unix)
         if: matrix.platform != 'windows'
         run: chmod +x dist/ccburn-*
+
+      - name: Check macOS binary architecture
+        if: matrix.platform == 'darwin'
+        shell: bash
+        run: |
+          BIN=dist/ccburn-${{ needs.build-packages.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}
+          EXPECTED=${{ matrix.arch == 'x64' && 'x86_64' || 'arm64' }}
+          ACTUAL=$(lipo -archs "$BIN")
+          echo "$BIN: $ACTUAL (expected $EXPECTED)"
+          [ "$ACTUAL" = "$EXPECTED" ]
 
       - name: Test executable
         shell: bash
