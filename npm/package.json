@@ -24,7 +24,7 @@
     "chart"
   ],
   "bin": {
-    "ccburn": "./bin/ccburn.js"
+    "ccburn": "bin/ccburn.js"
   },
   "scripts": {
     "postinstall": "node scripts/postinstall.js"
