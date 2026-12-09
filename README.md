@@ -185,7 +185,7 @@ Commands:
   ccburn                Auto-detect and display best available limit
   ccburn session        5-hour rolling session limit
   ccburn weekly         7-day weekly limit (all models)
-  ccburn weekly-sonnet  7-day weekly limit (Sonnet only)
+  ccburn weekly-sonnet  7-day Sonnet-only limit (no longer reported by Anthropic)
   ccburn monthly        Monthly credit usage (enterprise)
   ccburn collect        Statusline pipe: save usage data to DB, pass through
   ccburn describe       Output structured JSON for AI agents
@@ -200,6 +200,7 @@ Options:
   -1, --once            Print once and exit (no live updates)
   -c, --compact         Single-line output for status bars
   -d, --debug           Show debug information and strategy used
+  --no-legend           Hide the chart's legend box
   -v, --version         Show version and exit
   --help                Show this message and exit
 ```
