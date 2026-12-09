@@ -152,6 +152,18 @@ ccburn --interval 10
 ccburn describe        # Structured JSON with setup instructions
 ```
 
+## The Weekly Limit
+
+`ccburn weekly` charts the 7-day limit, which counts every model.
+
+- **Budget pace** spreads 100% evenly over the 7 days, so one day in you are on pace at about 14%.
+- **Projection and Depleted** appear once the window has at least 3 readings spanning 6 hours, so early in a new week the chart shows only pace and usage.
+- **Refresh** defaults to every 30 seconds, against 5 for the session view.
+
+```bash
+ccburn weekly --since start --until end   # The whole week, start to reset
+```
+
 ## Multiple Profiles
 
 If you run multiple Claude Code profiles with `CLAUDE_CONFIG_DIR`, each profile gets isolated data:
