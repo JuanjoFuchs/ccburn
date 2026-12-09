@@ -194,6 +194,9 @@ def run_app(
         except typer.BadParameter as e:
             typer.echo(f"Error: {e}", err=True)
             raise typer.Exit(1) from None
+        if recent_window_minutes < 1:
+            typer.echo("Error: --recent-window must be at least 1 minute.", err=True)
+            raise typer.Exit(1)
 
     app = CCBurnApp(
         limit_type=limit_type,
@@ -580,6 +583,7 @@ def create_describe_command(app: typer.Typer) -> None:
                 "--interval": "Render interval in seconds (timers, chart refresh)",
                 "--poll-interval": "API poll interval in seconds (default 60, display stays live between polls)",
                 "--no-legend": "Hide the chart's legend box",
+                "--recent-window": "Burn rate from only the last N (e.g. '30m', '1h'); at least 1 minute",
             },
             "paths": {
                 "claude_config_dir": claude_config,

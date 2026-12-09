@@ -186,3 +186,25 @@ class TestCLI:
         assert result.exit_code == 1
         # Error may be in stdout or output depending on typer version
         assert "--until requires --since" in (result.stdout + (result.output or ""))
+
+
+class TestRecentWindow:
+    """--recent-window reaches the app as minutes, from the bare command too."""
+
+    @patch("ccburn.app.CCBurnApp")
+    def test_bare_command_passes_minutes(self, mock_app_class):
+        mock_app_class.return_value = MagicMock(run=MagicMock(return_value=0))
+        runner.invoke(app, ["--recent-window", "30m", "--once"])
+        assert mock_app_class.call_args.kwargs["recent_window_minutes"] == 30
+
+    @patch("ccburn.app.CCBurnApp")
+    def test_subcommand_passes_minutes(self, mock_app_class):
+        mock_app_class.return_value = MagicMock(run=MagicMock(return_value=0))
+        runner.invoke(app, ["weekly", "--recent-window", "2h", "--once"])
+        assert mock_app_class.call_args.kwargs["recent_window_minutes"] == 120
+
+    def test_zero_window_errors(self):
+        """A zero-length window would drop every reading and silently hide the projection."""
+        result = runner.invoke(app, ["session", "--recent-window", "0m", "--once"])
+        assert result.exit_code == 1
+        assert "at least 1 minute" in (result.stdout + (result.output or ""))
