@@ -2,6 +2,26 @@
 
 All notable changes to ccburn will be documented in this file.
 
+## [0.9.0] - 2026-12-09
+
+### Added
+
+- **`--recent-window 30m`** works the burn rate out from recent usage only, so the projection follows how fast you're using it now after an idle spell ([#13](https://github.com/JuanjoFuchs/ccburn/issues/13), thanks @guhyun9454).
+- **`--no-legend`** hides the chart's legend box.
+- **`--json` gives each limit's pace icon** (🧊 🔥 🚨) in an `icon` field ([#10](https://github.com/JuanjoFuchs/ccburn/issues/10)).
+- **`CCBURN_LABEL`** names the account in the chart header, so side-by-side panes can be told apart.
+
+### Fixed
+
+- **The chart works again on fresh installs and the standalone binaries.** plotext 6 removed the API ccburn draws with, so new installs crashed with `AttributeError: clear_figure`. ccburn now requires plotext below 6 ([#17](https://github.com/JuanjoFuchs/ccburn/issues/17), thanks @elhoim).
+- **The Intel Mac binary is really Intel now.** It was being built on an Apple Silicon machine, so `npx ccburn` failed on Intel Macs with "bad CPU type" ([#14](https://github.com/JuanjoFuchs/ccburn/issues/14)). The release now checks each Mac binary's architecture.
+- **The live view no longer grows without limit.** Each poll used to reload the whole history; now it loads only the current window. A weekly monitor left running for a day went from 1.77 GB to about 90 MB.
+- **The live view keeps polling when a limit has no data yet**, for example just after the 5-hour window resets, instead of exiting.
+
+### Documentation
+
+- How the weekly view differs from the session view, and a note that Anthropic no longer reports a Sonnet-only weekly limit ([#9](https://github.com/JuanjoFuchs/ccburn/issues/9)).
+
 ## [0.8.0] - 2026-10-05
 
 ### Added
