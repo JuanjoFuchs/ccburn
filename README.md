@@ -142,6 +142,9 @@ ccburn --since 30m                        # Last 30 minutes
 ccburn --since 3d --until end             # Last 3 days through window end
 ccburn --since start --until depleted     # Full window through projected depletion
 
+# Project from recent usage only, e.g. after a long idle spell
+ccburn --recent-window 30m
+
 # Single snapshot (no live updates)
 ccburn --once
 
@@ -201,6 +204,7 @@ Options:
   -c, --compact         Single-line output for status bars
   -d, --debug           Show debug information and strategy used
   --no-legend           Hide the chart's legend box
+  -r, --recent-window TEXT  Burn rate from only the last N (e.g. '30m'), for after an idle spell
   -v, --version         Show version and exit
   --help                Show this message and exit
 ```

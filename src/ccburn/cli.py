@@ -131,6 +131,13 @@ DebugOption = typer.Option(
     help="Show debug information including raw API response.",
 )
 
+RecentWindowOption = typer.Option(
+    None,
+    "--recent-window",
+    "-r",
+    help="Limit burn rate calculation to recent data (e.g. '30m', '1h'). Useful after idle periods.",
+)
+
 NoLegendOption = typer.Option(
     False,
     "--no-legend",
@@ -148,6 +155,7 @@ def run_app(
     interval: int = 5,
     poll_interval: int = 60,
     debug: bool = False,
+    recent_window: str | None = None,
     no_legend: bool = False,
 ) -> None:
     """Run the ccburn application with the specified options."""
@@ -179,6 +187,17 @@ def run_app(
             typer.echo(f"Error: {e}", err=True)
             raise typer.Exit(1) from None
 
+    recent_window_minutes = None
+    if recent_window:
+        try:
+            recent_window_minutes = int(parse_duration(recent_window).total_seconds() / 60)
+        except typer.BadParameter as e:
+            typer.echo(f"Error: {e}", err=True)
+            raise typer.Exit(1) from None
+        if recent_window_minutes < 1:
+            typer.echo("Error: --recent-window must be at least 1 minute.", err=True)
+            raise typer.Exit(1)
+
     app = CCBurnApp(
         limit_type=limit_type,
         interval=interval,
@@ -189,6 +208,7 @@ def run_app(
         once=once,
         compact=compact,
         debug=debug,
+        recent_window_minutes=recent_window_minutes,
         show_legend=not no_legend,
     )
 
@@ -209,6 +229,7 @@ def create_session_command(app: typer.Typer) -> None:
         interval: int = SessionIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        recent_window: str | None = RecentWindowOption,
         no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 5-hour rolling session limit.
@@ -225,6 +246,7 @@ def create_session_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            recent_window=recent_window,
             no_legend=no_legend,
         )
 
@@ -242,6 +264,7 @@ def create_weekly_command(app: typer.Typer) -> None:
         interval: int = WeeklyIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        recent_window: str | None = RecentWindowOption,
         no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 7-day weekly limit (all models).
@@ -258,6 +281,7 @@ def create_weekly_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            recent_window=recent_window,
             no_legend=no_legend,
         )
 
@@ -275,6 +299,7 @@ def create_weekly_sonnet_command(app: typer.Typer) -> None:
         interval: int = WeeklyIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        recent_window: str | None = RecentWindowOption,
         no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 7-day weekly limit (Sonnet only).
@@ -291,6 +316,7 @@ def create_weekly_sonnet_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            recent_window=recent_window,
             no_legend=no_legend,
         )
 
@@ -308,6 +334,7 @@ def create_monthly_command(app: typer.Typer) -> None:
         interval: int = MonthlyIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        recent_window: str | None = RecentWindowOption,
         no_legend: bool = NoLegendOption,
     ) -> None:
         """Display monthly credit usage (enterprise accounts).
@@ -325,6 +352,7 @@ def create_monthly_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            recent_window=recent_window,
             no_legend=no_legend,
         )
 
@@ -555,6 +583,7 @@ def create_describe_command(app: typer.Typer) -> None:
                 "--interval": "Render interval in seconds (timers, chart refresh)",
                 "--poll-interval": "API poll interval in seconds (default 60, display stays live between polls)",
                 "--no-legend": "Hide the chart's legend box",
+                "--recent-window": "Burn rate from only the last N (e.g. '30m', '1h'); at least 1 minute",
             },
             "paths": {
                 "claude_config_dir": claude_config,

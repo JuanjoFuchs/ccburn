@@ -32,6 +32,7 @@ try:
         NoLegendOption,
         OnceOption,
         PollIntervalOption,
+        RecentWindowOption,
         SessionIntervalOption,
         SinceOption,
         UntilOption,
@@ -46,6 +47,7 @@ except ImportError:
         NoLegendOption,
         OnceOption,
         PollIntervalOption,
+        RecentWindowOption,
         SessionIntervalOption,
         SinceOption,
         UntilOption,
@@ -84,6 +86,7 @@ def main(
     poll_interval: int = PollIntervalOption,
     debug: bool = DebugOption,
     no_legend: bool = NoLegendOption,
+    recent_window: str | None = RecentWindowOption,
 ) -> None:
     """ccburn - Claude Code usage limit visualizer.
 
@@ -122,6 +125,7 @@ def main(
             poll_interval=poll_interval,
             debug=debug,
             no_legend=no_legend,
+            recent_window=recent_window,
         )
 
 
