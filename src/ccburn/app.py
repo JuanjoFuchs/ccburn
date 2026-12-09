@@ -49,6 +49,7 @@ class CCBurnApp:
         once: bool = False,
         compact: bool = False,
         debug: bool = False,
+        show_legend: bool = True,
     ):
         """Initialize the application.
 
@@ -62,6 +63,7 @@ class CCBurnApp:
             once: Print once and exit
             compact: Single-line output for status bars
             debug: Show debug information
+            show_legend: Draw the chart's series legend
         """
         self.limit_type = limit_type
         self.interval = interval
@@ -82,7 +84,7 @@ class CCBurnApp:
         self._setup_logging()
         self.client = UsageClient()
         self.history: HistoryDB | None = None
-        self.layout = BurnupLayout(self.console)
+        self.layout = BurnupLayout(self.console, show_legend=show_legend)
 
         # State
         self.running = True

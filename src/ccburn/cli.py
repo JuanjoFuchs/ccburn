@@ -131,6 +131,12 @@ DebugOption = typer.Option(
     help="Show debug information including raw API response.",
 )
 
+NoLegendOption = typer.Option(
+    False,
+    "--no-legend",
+    help="Hide the chart's legend (Budget Pace, Usage, Projection, Now, Depleted).",
+)
+
 
 def run_app(
     limit_type: LimitType | None,
@@ -142,6 +148,7 @@ def run_app(
     interval: int = 5,
     poll_interval: int = 60,
     debug: bool = False,
+    no_legend: bool = False,
 ) -> None:
     """Run the ccburn application with the specified options."""
     try:
@@ -182,6 +189,7 @@ def run_app(
         once=once,
         compact=compact,
         debug=debug,
+        show_legend=not no_legend,
     )
 
     exit_code = app.run()
@@ -201,6 +209,7 @@ def create_session_command(app: typer.Typer) -> None:
         interval: int = SessionIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 5-hour rolling session limit.
 
@@ -216,6 +225,7 @@ def create_session_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            no_legend=no_legend,
         )
 
 
@@ -232,6 +242,7 @@ def create_weekly_command(app: typer.Typer) -> None:
         interval: int = WeeklyIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 7-day weekly limit (all models).
 
@@ -247,6 +258,7 @@ def create_weekly_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            no_legend=no_legend,
         )
 
 
@@ -263,6 +275,7 @@ def create_weekly_sonnet_command(app: typer.Typer) -> None:
         interval: int = WeeklyIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display 7-day weekly limit (Sonnet only).
 
@@ -278,6 +291,7 @@ def create_weekly_sonnet_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            no_legend=no_legend,
         )
 
 
@@ -294,6 +308,7 @@ def create_monthly_command(app: typer.Typer) -> None:
         interval: int = MonthlyIntervalOption,
         poll_interval: int = PollIntervalOption,
         debug: bool = DebugOption,
+        no_legend: bool = NoLegendOption,
     ) -> None:
         """Display monthly credit usage (enterprise accounts).
 
@@ -310,6 +325,7 @@ def create_monthly_command(app: typer.Typer) -> None:
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            no_legend=no_legend,
         )
 
 
@@ -538,6 +554,7 @@ def create_describe_command(app: typer.Typer) -> None:
                 "--until": "Display end: 'now', 'end', or 'depleted'",
                 "--interval": "Render interval in seconds (timers, chart refresh)",
                 "--poll-interval": "API poll interval in seconds (default 60, display stays live between polls)",
+                "--no-legend": "Hide the chart's legend box",
             },
             "paths": {
                 "claude_config_dir": claude_config,

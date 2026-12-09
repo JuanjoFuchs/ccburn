@@ -12,6 +12,7 @@ def _make_chart(
     percent_per_hour=20.0,
     since_duration=None,
     until="now",
+    show_legend=True,
 ):
     """Create a BurnupChart with controllable parameters."""
     now = datetime.now(timezone.utc)
@@ -36,7 +37,23 @@ def _make_chart(
         since_duration=since_duration,
         until=until,
         burn_metrics=metrics,
+        show_legend=show_legend,
     )
+
+
+LEGEND_LABELS = ("Budget Pace", "Projection", "Now", "Depleted")
+
+
+class TestLegend:
+    """--no-legend drops the series legend from the chart."""
+
+    def test_legend_shown_by_default(self):
+        text = _make_chart()._create_chart(100, 25)
+        assert all(label in text for label in LEGEND_LABELS)
+
+    def test_no_legend_hides_every_label(self):
+        text = _make_chart(show_legend=False)._create_chart(100, 25)
+        assert not any(label in text for label in LEGEND_LABELS)
 
 
 class TestComputeDisplayWindow:

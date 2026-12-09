@@ -29,6 +29,7 @@ try:
         CompactOption,
         DebugOption,
         JsonOption,
+        NoLegendOption,
         OnceOption,
         PollIntervalOption,
         SessionIntervalOption,
@@ -42,6 +43,7 @@ except ImportError:
         CompactOption,
         DebugOption,
         JsonOption,
+        NoLegendOption,
         OnceOption,
         PollIntervalOption,
         SessionIntervalOption,
@@ -81,6 +83,7 @@ def main(
     interval: int = SessionIntervalOption,
     poll_interval: int = PollIntervalOption,
     debug: bool = DebugOption,
+    no_legend: bool = NoLegendOption,
 ) -> None:
     """ccburn - Claude Code usage limit visualizer.
 
@@ -118,6 +121,7 @@ def main(
             interval=interval,
             poll_interval=poll_interval,
             debug=debug,
+            no_legend=no_legend,
         )
 
 
