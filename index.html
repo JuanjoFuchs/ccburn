@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ccburn: burn-up charts for your Claude Code limits</title>
+<meta name="description" content="ccburn charts your Claude Code usage limits in the terminal. It shows whether you're ahead of pace and when you'd run out.">
+<meta property="og:title" content="ccburn: watch your tokens burn, before you get burned">
+<meta property="og:description" content="Burn-up charts for your Claude Code usage limits, in the terminal.">
+<meta property="og:image" content="https://ccburn.juanjofuchs.com/media/week-poster.png">
+<meta property="og:url" content="https://ccburn.juanjofuchs.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="wrap bar">
+  <a class="name" href="./"><img src="flame.png" alt="" width="26" height="26">ccburn</a>
+  <nav>
+    <a href="#chart">The chart</a>
+    <a href="#install">Install</a>
+    <a href="#writing">Writing</a>
+    <a href="https://github.com/JuanjoFuchs/ccburn">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Watch your tokens burn, before you get burned</h1>
+    <p>ccburn charts your Claude Code usage limits in the terminal. It shows whether you're ahead of pace, and when you'd run out.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/JuanjoFuchs/ccburn">Get it on GitHub</a>
+      <a class="btn" href="#chart">Read the chart</a>
+    </div>
+  </div>
+  <figure>
+    <video src="media/week.mp4" poster="media/week-poster.png" autoplay loop muted playsinline preload="auto" aria-label="ccburn's weekly chart filling up over a week. Usage runs ahead of the budget pace line, and the projected run-out time moves as the week goes on, until usage reaches 100% on Wednesday."></video>
+    <figcaption>One of my own weeks in <code>ccburn weekly</code>, replayed an hour per frame.</figcaption>
+  </figure>
+  <div class="handoff">
+    <h2 class="handoff-title">Hand this to Claude Code</h2>
+    <p class="handoff-line"><code id="line">Read <a class="handoff-link" href="install.md">https://ccburn.juanjofuchs.com/<wbr>install.md</a> and set up ccburn for me.</code><button class="copy" type="button">Copy</button></p>
+  </div>
+</div>
+
+<section id="chart">
+  <div class="wrap">
+    <h2>One look tells you if you can keep going</h2>
+    <p class="lede">On its own, 53% doesn't tell you much. ccburn draws it against the pace that would last you to the reset.</p>
+    <div class="reading">
+      <img src="media/hot.webp" width="1482" height="1082" alt="ccburn's weekly chart on Saturday afternoon: 53% used with 29% of the week gone, projected to run out on Monday at 5 in the morning.">
+      <dl>
+        <div><dt><i class="dots pace"></i>Budget pace</dt><dd>Where you'd be if you spent evenly until the reset.</dd></div>
+        <div><dt><i class="dots usage"></i>Usage</dt><dd>What you've spent. Above the pace line, you're burning too fast.</dd></div>
+        <div><dt><i class="dots proj"></i>Projection</dt><dd>Where your current burn rate takes you.</dd></div>
+        <div><dt><i class="dots out"></i>Depleted</dt><dd>When you'd hit 100%. Here that's Monday at 5 AM, three days before the reset.</dd></div>
+      </dl>
+    </div>
+    <div class="states">
+      <figure><img src="media/cold.webp" width="1482" height="1082" alt="A week with 40% used and 83% of the time gone."><figcaption><strong>🧊 Behind pace</strong>You have headroom.</figcaption></figure>
+      <figure><img src="media/pace.webp" width="1482" height="1082" alt="A week with 68% used and 61% of the time gone."><figcaption><strong>🔥 On pace</strong>You're tracking your budget.</figcaption></figure>
+      <figure><img src="media/ahead.webp" width="1482" height="1082" alt="A week with 79% used and 60% of the time gone."><figcaption><strong>🚨 Ahead of pace</strong>Slow down.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Put it where you're working</h2>
+    <div class="places">
+      <figure>
+        <img src="media/ccburn-mod.png" width="935" height="478" alt="ccburn's chart in a pane inside Claude Code.">
+        <figcaption><strong>Inside Claude Code</strong><a href="https://github.com/JuanjoFuchs/ccburn-mod">ccburn-mod</a> puts the same chart in a pane beside your conversation.</figcaption>
+      </figure>
+      <div class="place-list">
+        <div><h3>In your status bar</h3><p><code>ccburn --compact</code> prints one line with each limit's pace.</p></div>
+        <div><h3>In your scripts</h3><p><code>ccburn --json</code> gives the same numbers to anything that reads JSON.</p></div>
+        <div><h3>Without calling the usage API</h3><p><code>ccburn collect</code> reads your limits from the data Claude Code already sends its status line.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <dl class="installs">
+      <div><dt>Try it</dt><dd><code>npx ccburn</code></dd></div>
+      <div><dt>npm</dt><dd><code>npm install -g ccburn</code></dd></div>
+      <div><dt>pip</dt><dd><code>pip install ccburn</code></dd></div>
+      <div><dt>Windows</dt><dd><code>winget install JuanjoFuchs.ccburn</code></dd></div>
+    </dl>
+    <p class="after">Log in to Claude Code first, then run <code>ccburn</code>.</p>
+  </div>
+</section>
+
+<section id="writing">
+  <div class="wrap">
+    <h2>Writing</h2>
+    <ul class="posts">
+      <li><a href="https://juanjofuchs.com/blog/ccburn-mod"><img src="https://juanjofuchs.com/assets/ccburn-mod-burn-up-chart-in-claude-code.png" alt=""><strong>Launching ccburn-mod: your token burn-up chart, inside Claude Code</strong><span>How I ported the chart to a Claude Code mod.</span></a></li>
+      <li><a href="https://juanjofuchs.com/blog/max-plan"><img src="https://juanjofuchs.com/assets/ccburn-session-depleted.png" alt=""><strong>How to maximize your Claude Code Pro/Max plan in 2026</strong><span>Limits, tokens, and getting your money's worth.</span></a></li>
+      <li><a href="https://juanjofuchs.com/blog/ccburn"><img src="https://juanjofuchs.com/assets/ccburn-dashboard.png" alt=""><strong>Introducing ccburn</strong><span>Why I wanted a burn-up chart for my token limits.</span></a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ccburn is open source under the MIT license.</span>
+    <span>Built by <a href="https://juanjofuchs.com/">Juan José Fuchs</a>. <a href="https://github.com/JuanjoFuchs/ccburn">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+document.querySelector('.copy').addEventListener('click', async e => {
+  await navigator.clipboard.writeText(document.getElementById('line').textContent);
+  e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1500);
+});
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const v = document.querySelector('video'); v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+</script>
+</body>
+</html>
